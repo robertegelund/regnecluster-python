@@ -14,20 +14,22 @@ class Datasenter:
     # den til i ordboken
     # @param filnavn filene der dataene for regneklyngen ligger
     def lesInnRegneklynge(self, filnavn):
-        regneklynge = open(filnavn)
-        klyngenavn = filnavn.strip().split(".txt")[0]
-        for linje in regneklynge:
-            linjedeler = linje.strip().split()
-            if len(linjedeler) == 1:
-                maksNoderPerRack = int(linjedeler[0])
-                self._regneklynger[klyngenavn] = Regneklynge(maksNoderPerRack)
-            else:
-                antallNoder = int(linjedeler[0])
-                minnePerNode = int(linjedeler[1])
-                antProsPerNode = int(linjedeler[2])
-                for klyngeNode in range(antallNoder):
-                    nyNode = Node(minnePerNode, antProsPerNode)
-                    self._regneklynger[klyngenavn].settInnNode(nyNode)
+        klyngenavn = filnavn.strip().split(".txt")[0].lower()
+        with open(filnavn) as regneklynge:
+            for linje in regneklynge:
+                linjedeler = linje.split()
+                if len(linjedeler) == 0:
+                    continue
+                if len(linjedeler) == 1:
+                    maksNoderPerRack = int(linjedeler[0])
+                    self._regneklynger[klyngenavn] = Regneklynge(maksNoderPerRack)
+                else:
+                    antallNoder = int(linjedeler[0])
+                    minnePerNode = int(linjedeler[1])
+                    antProsPerNode = int(linjedeler[2])
+                    for _ in range(antallNoder):
+                        nyNode = Node(minnePerNode, antProsPerNode)
+                        self._regneklynger[klyngenavn].settInnNode(nyNode)
 
     # Hjelpemetode for å hente ut informasjon om regneklynge
     def _infoOmRegneklynge(self, navn, klynge):
