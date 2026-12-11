@@ -7,6 +7,8 @@ class Regneklynge:
     # det er plass til i et rack
     # @param noderPerRack max antall noder per rack
     def __init__(self, noderPerRack):
+        if noderPerRack <= 0:
+            raise ValueError("Maks antall noder per rack må være større enn 0")
         self._rackListe = []
         self._maksAntNoder = noderPerRack
 
