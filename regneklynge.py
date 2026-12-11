@@ -7,6 +7,8 @@ class Regneklynge:
     # det er plass til i et rack
     # @param noderPerRack max antall noder per rack
     def __init__(self, noderPerRack):
+        if noderPerRack <= 0:
+            raise ValueError("Maks antall noder per rack må være større enn 0")
         self._rackListe = []
         self._maksAntNoder = noderPerRack
 
@@ -19,29 +21,22 @@ class Regneklynge:
     ## Plasserer en node inn i et rack med ledig plass, eller i et nytt
     # @param node referanse til noden som skal settes inn i datastrukturen
     def settInnNode(self, node):
-        if len(self._rackListe) > 0:
-            for rackElem in self._rackListe:
-                if rackElem.getAntNoder() < self._maksAntNoder:
-                    rackElem.settInn(node)
-                    return
+        for rackElem in self._rackListe:
+            if rackElem.getAntNoder() < self._maksAntNoder:
+                rackElem.settInn(node)
+                return
         self._leggTilRack(node)
 
     ## Beregner totalt antall prosessorer i hele regneklyngen
     # @return totalt antall prosessorer
     def antProsessorer(self):
-        antallProsessorer = 0
-        for rackElem in self._rackListe:
-            antallProsessorer += rackElem.antProsessorer()
-        return antallProsessorer
+        return sum(rackElem.antProsessorer() for rackElem in self._rackListe)
 
     ## Beregner antall noder i regneklyngen med minne over angitt grense
     # @param paakrevdMinne hvor mye minne skal noder som telles med ha
     # @return antall noder med tilstrekkelig minne
     def noderMedNokMinne(self, paakrevdMinne):
-        antallNoder = 0
-        for rackElem in self._rackListe:
-            antallNoder += rackElem.noderMedNokMinne(paakrevdMinne)
-        return antallNoder
+        return sum(rackElem.noderMedNokMinne(paakrevdMinne) for rackElem in self._rackListe)
 
     ## Henter antall racks i regneklyngen
     # @return antall racks

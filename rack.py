@@ -19,17 +19,10 @@ class Rack:
     ## Beregner sammenlagt antall prosessorer i nodene i et rack
     # @return antall prosessorer
     def antProsessorer(self):
-        antallProsessorer = 0
-        for nodeElem in self._noder:
-            antallProsessorer += nodeElem.antProsessorer()
-        return antallProsessorer
+        return sum(nodeElem.antProsessorer() for nodeElem in self._noder)
 
     ## Beregner antall noder i racket med minne over gitt grense
     # @param paakrevdMinne antall GB minne som kreves
     # @return antall noder med tilstrekkelig minne
     def noderMedNokMinne(self, paakrevdMinne):
-        antallNoder = 0
-        for nodeElem in self._noder:
-            if nodeElem.nokMinne(paakrevdMinne):
-                antallNoder += 1
-        return antallNoder
+        return sum(1 for nodeElem in self._noder if nodeElem.nokMinne(paakrevdMinne))
