@@ -1,3 +1,5 @@
+import os
+
 from regneklynge import Regneklynge
 from node import Node
 
@@ -14,7 +16,8 @@ class Datasenter:
     # den til i ordboken
     # @param filnavn filene der dataene for regneklyngen ligger
     def lesInnRegneklynge(self, filnavn):
-        klyngenavn = filnavn.strip().split(".txt")[0].lower()
+        klyngenavn = os.path.splitext(os.path.basename(filnavn.strip()))[0].lower()
+        klynge = None
         with open(filnavn) as regneklynge:
             for linje in regneklynge:
                 linjedeler = linje.split()
@@ -22,14 +25,17 @@ class Datasenter:
                     continue
                 if len(linjedeler) == 1:
                     maksNoderPerRack = int(linjedeler[0])
-                    self._regneklynger[klyngenavn] = Regneklynge(maksNoderPerRack)
+                    klynge = Regneklynge(maksNoderPerRack)
+                    self._regneklynger[klyngenavn] = klynge
+                elif klynge is None:
+                    raise ValueError(f"{filnavn}: første linje må være maks antall noder per rack")
                 else:
                     antallNoder = int(linjedeler[0])
                     minnePerNode = int(linjedeler[1])
                     antProsPerNode = int(linjedeler[2])
                     for _ in range(antallNoder):
                         nyNode = Node(minnePerNode, antProsPerNode)
-                        self._regneklynger[klyngenavn].settInnNode(nyNode)
+                        klynge.settInnNode(nyNode)
 
     # Hjelpemetode for å hente ut informasjon om regneklynge
     def _infoOmRegneklynge(self, navn, klynge):
